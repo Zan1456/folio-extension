@@ -345,16 +345,12 @@ class DashboardDataManager {
       .sort((a, b) => (a.deadline || Infinity) - (b.deadline || Infinity));
   }
 
+  // Not cached: one school host serves every sibling's account.
   async getTanuloId() {
-    const cacheKey = `tanuloId_${window.location.hostname}`;
-    const cached = await storageManager.get(cacheKey, null);
-    if (cached) return cached;
-
     const html = await DashboardApi.text("/TanuloErtekeles/Osztalyzatok");
     const doc = new DOMParser().parseFromString(html, "text/html");
     const tanuloId = doc.querySelector("#TanuloId")?.value;
     if (!tanuloId) throw new Error("Student ID not found");
-    await storageManager.set(cacheKey, tanuloId);
     return tanuloId;
   }
 
