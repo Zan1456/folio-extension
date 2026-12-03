@@ -221,7 +221,7 @@
       }
 
       const messageData = await response.json();
-      displayMessageDetails(modalContent, messageData);
+      displayMessageDetails(modalContent, messageData, messageId);
 
     } catch (error) {
       console.error('Error loading message details:', error);
@@ -249,7 +249,7 @@
     }
   }
 
-  function displayMessageDetails(modalContent, messageData) {
+  function displayMessageDetails(modalContent, messageData, messageId) {
     const message = messageData.uzenet;
     const sender = message.feladoNev + (message.feladoTitulus ? ` (${message.feladoTitulus})` : '');
     const date = formatDate(message.kuldesDatum);
@@ -338,7 +338,19 @@
       messageAttachments.appendChild(attachList);
       messageDetails.appendChild(messageAttachments);
     }
-    
+
+    // Folio cannot send messages; KRÉTA's own page for this message can reply.
+    const actions = document.createElement('div');
+    actions.className = 'message-actions';
+    const replyLink = document.createElement('a');
+    replyLink.className = 'reply-native';
+    replyLink.href = nativeMessageUrl(messageId);
+    replyLink.target = '_blank';
+    replyLink.rel = 'noopener';
+    replyLink.textContent = LanguageManager.t('messages.message_detail.reply_in_kreta');
+    actions.appendChild(replyLink);
+    messageDetails.appendChild(actions);
+
     modalBody.appendChild(messageDetails);
   }
 
@@ -876,6 +888,11 @@ async function switchView(view) {
       container.appendChild(errorState);
     }
   }
+  // The manifest excludes `?folio=off` URLs, so KRÉTA's own page opens untouched.
+  function nativeMessageUrl(messageId) {
+    return `https://eugyintezes.e-kreta.hu/uzenetek/${encodeURIComponent(messageId)}?folio=off`;
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', transformMessagesPage);
   } else {
