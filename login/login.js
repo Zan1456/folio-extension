@@ -179,9 +179,9 @@ function validateInput(input, showError = false) {
   return isValid;
 }
 
+// The form submits natively so password managers (browser or extension) see a
+// real login submission and offer to save or update the password.
 function handleSubmit(event) {
-  event.preventDefault();
-
   const form = event.target;
   const inputs = form.querySelectorAll(".form-control[required]");
   let isValid = true;
@@ -191,16 +191,15 @@ function handleSubmit(event) {
       isValid = false;
     }
   });
+  if (!isValid) {
+    event.preventDefault();
+    return;
+  }
 
   const submitButton = form.querySelector(".btn-login");
-  const spinner = submitButton.querySelector(".spinner");
-  const buttonText = submitButton.querySelector(".btn-text");
-
   submitButton.disabled = true;
-  spinner.style.display = "inline-block";
-  buttonText.style.opacity = "0";
-
-  form.submit();
+  submitButton.querySelector(".spinner").style.display = "inline-block";
+  submitButton.querySelector(".btn-text").style.opacity = "0";
 }
 
 async function loadLoginSettings() {
