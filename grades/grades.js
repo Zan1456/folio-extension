@@ -38,7 +38,7 @@
       const template = document.createElement('template');
       template.innerHTML = htmlString;
       
-      helper.clearElement(document.body);
+      helper.clearPage();
       document.body.appendChild(template.content);
 
       

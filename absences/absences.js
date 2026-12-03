@@ -451,7 +451,7 @@ function createLegend() {
 async function transformAbsencesPage() {
   const { basicData, absences, groupedByDate } = await collectAbsencesData();
 
-  document.body.textContent = '';
+  helper.clearPage();
 
   const container = document.createElement('div');
   container.className = 'kreta-container';

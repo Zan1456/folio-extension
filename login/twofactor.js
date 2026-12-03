@@ -94,7 +94,7 @@ async function transformTwoFactorPage() {
     const template = document.createElement('template');
     template.innerHTML = newHTML;
 
-    helper.clearElement(document.body);
+    helper.clearPage();
     document.body.appendChild(template.content);
 
     applyTheme();

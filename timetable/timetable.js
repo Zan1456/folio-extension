@@ -2492,7 +2492,7 @@
       };
 
 
-      helper.clearElement(document.body);
+      helper.clearPage();
       
   
       const kretaContainer = document.createElement('div');
