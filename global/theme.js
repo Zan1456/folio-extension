@@ -104,30 +104,18 @@
     customProps.forEach(prop => root.style.removeProperty(prop));
   }
 
-  async function setTheme(theme) {
-    try {
-      clearCustomThemeStyles();
-      
-      document.documentElement.setAttribute("data-theme", theme);
-      await storageManager.set("themePreference", theme);
+  // Shows a theme on this page; the settings popup saves the user's choice.
+  async function applyTheme(theme) {
+    clearCustomThemeStyles();
+    document.documentElement.setAttribute("data-theme", theme);
 
-      if (theme.startsWith("custom-")) {
-        await loadCustomThemes();
-        const themeId = theme.replace("custom-", "");
-        const customTheme = customThemes.find(t => t.id === themeId);
-        if (customTheme) {
-          applyCustomThemeColors(customTheme);
-        }
+    if (theme.startsWith("custom-")) {
+      await loadCustomThemes();
+      const themeId = theme.replace("custom-", "");
+      const customTheme = customThemes.find(t => t.id === themeId);
+      if (customTheme) {
+        applyCustomThemeColors(customTheme);
       }
-      
-      chrome.runtime
-        .sendMessage({
-          action: "themeChanged",
-          theme: theme,
-        })
-        .catch(() => {});
-    } catch (error) {
-      console.error("Error setting theme:", error);
     }
   }
 
@@ -249,19 +237,12 @@
   }
 
   async function initializeTheme() {
-    try {
-      const theme = await storageManager.get("themePreference", "light-green");
-      await loadCustomThemes();
+    const theme = await storageManager.get("themePreference", "light-green");
+    await loadCustomThemes();
 
-      await setTheme(theme);
-      setPageTitleAndFavicon();
-      importFonts();
-    } catch (error) {
-      console.error("Error initializing theme:", error);
-      await setTheme("light-green");
-      setPageTitleAndFavicon();
-      importFonts();
-    }
+    await applyTheme(theme);
+    setPageTitleAndFavicon();
+    importFonts();
   }
 
   if (document.readyState === "loading") {
@@ -279,7 +260,7 @@
       if (message.customThemes) {
         customThemes = message.customThemes;
       }
-      setTheme(message.theme);
+      applyTheme(message.theme);
       sendResponse({ success: true });
     }
 
@@ -304,7 +285,7 @@
         (!currentTheme && savedTheme) ||
         (currentTheme !== savedTheme && savedTheme)
       ) {
-        await setTheme(savedTheme);
+        await applyTheme(savedTheme);
       }
     } catch (error) {
       console.error("Error checking theme in observer:", error);

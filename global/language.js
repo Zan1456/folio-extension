@@ -2,30 +2,32 @@
   let currentLanguage = "hu";
   let translations = {};
 
+  // Loads and shows a language on this page without touching extension storage.
+  async function applyLanguage(language) {
+    currentLanguage = language;
+    localStorage.setItem("languagePreference", language);
+
+    await loadTranslations(language);
+    applyTranslations();
+
+    window.dispatchEvent(
+      new CustomEvent("languageChanged", {
+        detail: { language: language },
+      }),
+    );
+  }
+
+  // A user's choice: shown first, then saved, so a full write quota cannot block it.
   async function setLanguage(language) {
-    try {
-      currentLanguage = language;
+    await applyLanguage(language);
+    await storageManager.set("languagePreference", language);
 
-      await storageManager.set("languagePreference", language);
-
-      localStorage.setItem("languagePreference", language);
-
-      await loadTranslations(language);
-      applyTranslations();
-
-      window.dispatchEvent(
-        new CustomEvent("languageChanged", {
-          detail: { language: language },
-        }),
-      );
-
-      chrome.runtime
-        .sendMessage({
-          action: "languageChanged",
-          language: language,
-        })
-        .catch(() => {});
-    } catch (error) {}
+    chrome.runtime
+      .sendMessage({
+        action: "languageChanged",
+        language: language,
+      })
+      .catch(() => {});
   }
 
   async function loadTranslations(language) {
@@ -83,25 +85,14 @@
   }
 
   async function initializeLanguage() {
-    try {
-      const storageLanguage = await storageManager.get("languagePreference");
-      const localStorageLanguage = localStorage.getItem("languagePreference");
-      const language = storageLanguage || localStorageLanguage || "hu";
+    const storageLanguage = await storageManager.get("languagePreference");
+    const localStorageLanguage = localStorage.getItem("languagePreference");
 
-      await setLanguage(language);
-      loadTranslationsForPage();
+    await applyLanguage(storageLanguage || localStorageLanguage || "hu");
+    loadTranslationsForPage();
 
-      if (storageLanguage !== localStorageLanguage) {
-        if (storageLanguage) {
-          localStorage.setItem("languagePreference", storageLanguage);
-        } else if (localStorageLanguage) {
-          await storageManager.set("languagePreference", localStorageLanguage);
-        }
-      }
-    } catch (error) {
-      console.error("Error initializing language:", error);
-      await setLanguage("hu");
-      loadTranslationsForPage();
+    if (!storageLanguage && localStorageLanguage) {
+      await storageManager.set("languagePreference", localStorageLanguage);
     }
   }
 
@@ -113,7 +104,7 @@
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === "changeLanguage") {
-      setLanguage(message.language);
+      applyLanguage(message.language);
       sendResponse({ success: true });
     }
 

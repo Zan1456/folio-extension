@@ -785,7 +785,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  async function applyTheme(theme) {
+  async function applyTheme(theme, { save = true } = {}) {
     localStorage.setItem("themePreference", theme);
 
     document.documentElement.setAttribute("data-theme", theme);
@@ -801,6 +801,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     updateThemeButtons(theme);
+
+    // Shown here first; saved before the tabs hear of it, because their theme
+    // observer restores whatever theme is saved.
+    if (save) await storageManager.set("themePreference", theme);
 
     const tabs = await chrome.tabs.query({});
     tabs.forEach((tab) => {
@@ -1029,19 +1033,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   await loadCustomThemes();
 
-  let initialTheme = getCurrentTheme();
+  const initialTheme = await storageManager.get("themePreference", getCurrentTheme());
 
-  await applyTheme(initialTheme);
+  await applyTheme(initialTheme, { save: false });
 
   const initialLanguage = getCurrentLanguage();
   updateLanguageButtons(initialLanguage);
-
-  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.action === "themeChanged") {
-      updateThemeButtons(message.theme);
-      document.documentElement.setAttribute("data-theme", message.theme);
-    }
-  });
 
   const manifest = chrome.runtime.getManifest();
   const versionElement = document.getElementById("version");
