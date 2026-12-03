@@ -58,11 +58,8 @@ const helper = {
   // extensions put in <body>: they use custom elements (Bitwarden's save prompt
   // is a <bit-notification-bar-root>), which those pages and Folio do not.
   clearPage() {
-    Array.from(document.body.children)
-      .filter((child) => !child.localName.includes("-"))
-      .forEach((child) => child.remove());
     Array.from(document.body.childNodes)
-      .filter((node) => node.nodeType !== Node.ELEMENT_NODE)
+      .filter((node) => !node.localName?.includes("-"))
       .forEach((node) => node.remove());
   },
 
