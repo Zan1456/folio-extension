@@ -64,6 +64,9 @@
         "https://intezmenykereso.e-kreta.hu/*",
         "https://eugyintezes.e-kreta.hu/*"
       ],
+      "exclude_matches": [
+        "https://eugyintezes.e-kreta.hu/*folio=off*"
+      ],
       "js": [
         "global/language.js",
         "global/theme.js",
