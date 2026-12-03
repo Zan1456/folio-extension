@@ -785,8 +785,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  async function applyTheme(theme) {
+  async function applyTheme(theme, { save = true } = {}) {
     localStorage.setItem("themePreference", theme);
+    if (save) await storageManager.set("themePreference", theme);
 
     document.documentElement.setAttribute("data-theme", theme);
 
@@ -1029,9 +1030,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   await loadCustomThemes();
 
-  let initialTheme = getCurrentTheme();
+  const initialTheme = await storageManager.get("themePreference", getCurrentTheme());
 
-  await applyTheme(initialTheme);
+  await applyTheme(initialTheme, { save: false });
 
   const initialLanguage = getCurrentLanguage();
   updateLanguageButtons(initialLanguage);
