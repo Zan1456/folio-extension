@@ -47,7 +47,7 @@
             });
         });
 
-        document.body.innerHTML = '';
+        helper.clearPage();
     }
 
     async function createNavbar() {

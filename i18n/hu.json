@@ -26,8 +26,8 @@
       "roleselect": {
         "auto_redirect": "Automatikus továbblépés",
         "auto_redirect_desc": "Automatikusan átirányít az ellenőrzőkönyvre",
-        "hide_school_info": "Iskola és név elrejtése",
-        "hide_school_info_desc": "Az iskola neve és a felhasználó neve nem jelenik meg"
+        "hide_school_info": "Iskola elrejtése",
+        "hide_school_info_desc": "Az iskola neve nem jelenik meg"
       },
       "bulletin": {
         "hide_grades": "Értékelések elrejtése",
@@ -125,6 +125,12 @@
     "settings": "Beállítások",
     "logout": "Kijelentkezés",
     "nav_toggle": "Navigáció megnyitása"
+  },
+  "accounts": {
+    "title": "Fiókok",
+    "add": "Másik fiók hozzáadása",
+    "remove": "Eltávolítás a listából",
+    "remove_confirm": "Eltávolítod ezt a fiókot a listából?"
   },
   "dashboard": {
     "welcome": "Üdvözöljük",

@@ -1,5 +1,13 @@
 (() => {
   async function transformLogoutPage() {
+    const switchDestination = await accountManager.switchDestination();
+    if (switchDestination) {
+      // The loading screen stays up while the next school's login page loads.
+      window.location.replace(switchDestination);
+      return;
+    }
+    loadingScreen.hide();
+
     const theme =
       await storageManager.get("themePreference", null) ||
       localStorage.getItem("themePreference") ||
@@ -34,7 +42,7 @@
         </footer>
       </div>
     `;
-    helper.clearElement(document.body);
+    helper.clearPage();
     const template = document.createElement('template');
     template.innerHTML = newHTML;
     const tempDiv = template.content;
@@ -65,18 +73,8 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      setTimeout(() => {
-        if (typeof loadingScreen !== 'undefined') {
-          loadingScreen.hide();
-        }
-      }, 100);
-      transformLogoutPage();
-    });
+    document.addEventListener("DOMContentLoaded", transformLogoutPage);
   } else {
-    if (typeof loadingScreen !== 'undefined') {
-      loadingScreen.hide();
-    }
     transformLogoutPage();
   }
 })();

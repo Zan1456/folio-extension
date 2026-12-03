@@ -322,3 +322,22 @@ to {
   font-size:1.1rem;
 }
 }
+
+/* The number of side options depends on the role (student: DKT; parent: documents, e-Ügyintézés) */
+.side-roles {
+  display: flex;
+  flex-direction: column;
+}
+.side-roles .role-card {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 120px;
+}
+@media (max-width: 900px) {
+  .side-roles {
+    display: grid;
+  }
+}
+.user-profile .user-dropdown {
+  text-align: left;
+}

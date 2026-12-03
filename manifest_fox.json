@@ -54,7 +54,8 @@
         "https://idp.e-kreta.hu/Account/Logout*",
         "https://idp.e-kreta.hu/Account/LoginWithTwoFactor*",
         "https://*.e-kreta.hu/Hianyzas/Hianyzasok*",
-        "https://*.e-kreta.hu/Adminisztracio/BelepesKezelo*",
+        "https://*.e-kreta.hu/Adminisztracio/BelepesKezelo",
+        "https://*.e-kreta.hu/Adminisztracio/BelepesKezelo?*",
         "https://*.e-kreta.hu/Intezmeny/Faliujsag*",
         "https://*.e-kreta.hu/TanuloErtekeles/Osztalyzatok*",
         "https://*.e-kreta.hu/Orarend/InformaciokOrarend*",
@@ -69,6 +70,7 @@
         "global/theme.js",
         "tools/loadingScreen.js",
         "tools/storageManager.js",
+        "tools/accountManager.js",
         "tools/helper.js",
         "tools/createTemplate.js",
         "global/maintenance.js",
@@ -132,7 +134,8 @@
     },
     {
       "matches": [
-        "https://*.e-kreta.hu/Adminisztracio/BelepesKezelo*"
+        "https://*.e-kreta.hu/Adminisztracio/BelepesKezelo",
+        "https://*.e-kreta.hu/Adminisztracio/BelepesKezelo?*"
       ],
       "js": [
         "roleselect/roleselect.js"

@@ -17,6 +17,11 @@ const createTemplate = {
     const baseUrl = schoolSubdomain ? `https://${schoolSubdomain}.e-kreta.hu` : "";
     const schoolNameFull = `${data.schoolInfo.id} - ${data.schoolInfo.name}`;
     const shortenedSchoolName = helper.shortenSchoolName(schoolNameFull);
+    const logoutUrl = `${baseUrl}/Home/Logout`;
+    const [desktopAccountMenu, mobileAccountMenu] = await accountManager.menuHTML(
+      ["dropdown-item", "mobile-dropdown-item"],
+      logoutUrl,
+    );
     const navItems = [
       { href: `${baseUrl}/Intezmeny/Faliujsag`, page: "dashboard", path: "/Intezmeny/Faliujsag", icon: "dashboard", label: LanguageManager.t("navigation.dashboard") },
       { href: `${baseUrl}/TanuloErtekeles/Osztalyzatok`, page: "grades", path: "/TanuloErtekeles/Osztalyzatok", icon: "grades", label: LanguageManager.t("navigation.grades") },
@@ -77,7 +82,8 @@ const createTemplate = {
               <img src="${chrome.runtime.getURL("icons/settings.svg")}" alt="${LanguageManager.t("navigation.settings")}">
               ${LanguageManager.t("navigation.settings")}
             </a>
-            <a href="${baseUrl}/Home/Logout" data-page="logout" class="dropdown-item">
+            ${desktopAccountMenu}
+            <a href="${logoutUrl}" data-page="logout" class="dropdown-item">
               <img src="${chrome.runtime.getURL("icons/logout.svg")}" alt="${LanguageManager.t("navigation.logout")}">
               ${LanguageManager.t("navigation.logout")}
             </a>
@@ -120,7 +126,8 @@ const createTemplate = {
           <img src="${chrome.runtime.getURL("icons/settings.svg")}" alt="${LanguageManager.t("navigation.settings")}">
           ${LanguageManager.t("navigation.settings")}
         </a>
-        <a href="${baseUrl}/Home/Logout" data-page="logout" class="mobile-dropdown-item">
+        ${mobileAccountMenu}
+        <a href="${logoutUrl}" data-page="logout" class="mobile-dropdown-item">
           <img src="${chrome.runtime.getURL("icons/logout.svg")}" alt="${LanguageManager.t("navigation.logout")}">
           ${LanguageManager.t("navigation.logout")}
         </a>

@@ -123,10 +123,11 @@ async function transformLoginPage() {
     const template = document.createElement('template');
     template.innerHTML = newHTML;
     
-    helper.clearElement(document.body);
+    helper.clearPage();
     document.body.appendChild(template.content);
 
     setupEventListeners();
+    await fillSwitchUsername(formData.instituteCode);
   } catch (error) {
     console.error("Error transforming page:", error);
   }
@@ -179,8 +180,26 @@ function validateInput(input, showError = false) {
   return isValid;
 }
 
-function handleSubmit(event) {
-  event.preventDefault();
+// Continues an account switch started from the header menu; the browser's
+// password manager offers the password saved for this username.
+async function fillSwitchUsername(instituteCode) {
+  const username = await accountManager.takeSwitchUsername(instituteCode);
+  if (!username) return;
+
+  const passwordInput = document.getElementById("Password");
+  document.getElementById("UserName").value = username;
+  // A password carried over from the original form belongs to the previous account.
+  passwordInput.value = "";
+  passwordInput.focus();
+}
+
+let loginAttemptRecorded = false;
+
+// The attempt is saved before the page can unload, then the form is submitted
+// again with requestSubmit(): a real submission, which password managers
+// (browser or extension) recognise and offer to save or update.
+async function handleSubmit(event) {
+  if (loginAttemptRecorded) return;
 
   const form = event.target;
   const inputs = form.querySelectorAll(".form-control[required]");
@@ -191,16 +210,20 @@ function handleSubmit(event) {
       isValid = false;
     }
   });
+  event.preventDefault();
+  if (!isValid) return;
 
   const submitButton = form.querySelector(".btn-login");
-  const spinner = submitButton.querySelector(".spinner");
-  const buttonText = submitButton.querySelector(".btn-text");
-
   submitButton.disabled = true;
-  spinner.style.display = "inline-block";
-  buttonText.style.opacity = "0";
+  submitButton.querySelector(".spinner").style.display = "inline-block";
+  submitButton.querySelector(".btn-text").style.opacity = "0";
 
-  form.submit();
+  await accountManager.recordLoginAttempt({
+    instituteCode: form.querySelector("#instituteCode").value,
+    username: form.querySelector("#UserName").value,
+  });
+  loginAttemptRecorded = true;
+  form.requestSubmit();
 }
 
 async function loadLoginSettings() {
