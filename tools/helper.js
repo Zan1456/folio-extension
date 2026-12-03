@@ -48,6 +48,14 @@ const helper = {
     element.textContent = text;
   },
 
+  escapeHTML(value) {
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      (char) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
+    );
+  },
+
   clearElement(element) {
     while (element.firstChild) {
       element.removeChild(element.firstChild);
