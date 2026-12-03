@@ -1,11 +1,13 @@
 // Saved KRÉTA accounts (e.g. one parent login per child) and the switch between them.
-// Passwords are left to the browser's password manager; only usernames are kept here.
+// Passwords are left to the browser's password manager; the extension keeps only
+// the account list (school, username, display name) in chrome.storage.local.
 const accountManager = (() => {
   const KEYS = {
     accounts: "firka_accounts",
     currentId: "firka_currentAccountId",
     pendingLogin: "firka_pendingLogin",
     pendingSwitch: "firka_pendingSwitch",
+    pendingPrefill: "firka_pendingPrefill",
   };
   const PENDING_TTL_MS = 5 * 60 * 1000;
   const SCHOOL_SEARCH_URL = "https://intezmenykereso.e-kreta.hu/";
@@ -31,6 +33,11 @@ const accountManager = (() => {
     return `${instituteCode}:${username}`.toLowerCase();
   }
 
+  // Hostnames are lowercase; the login form's institute code may not be.
+  function normalizeInstitute(instituteCode) {
+    return instituteCode.trim().toLowerCase();
+  }
+
   function schoolUrl(instituteCode) {
     return `https://${instituteCode}.e-kreta.hu`;
   }
@@ -51,7 +58,7 @@ const accountManager = (() => {
   async function recordLoginAttempt({ instituteCode, username }) {
     await area.set({
       [KEYS.pendingLogin]: {
-        instituteCode,
+        instituteCode: normalizeInstitute(instituteCode),
         username: username.trim(),
         createdAt: Date.now(),
       },
@@ -67,12 +74,13 @@ const accountManager = (() => {
     const accounts = await list();
 
     if (!attempt) {
-      const match = accounts.find(
+      // Without a login of our own to go by, only an unambiguous match names the account.
+      const matches = accounts.filter(
         (account) =>
           account.instituteCode === subdomain &&
           account.displayName === displayName,
       );
-      await area.set({ [KEYS.currentId]: match?.id ?? null });
+      await area.set({ [KEYS.currentId]: matches.length === 1 ? matches[0].id : null });
       return;
     }
 
@@ -112,66 +120,71 @@ const accountManager = (() => {
     });
   }
 
-  // Where the logout page should continue to, or null outside a switch.
+  // Where the logout page should continue to, or null outside a switch. The
+  // switch is consumed here, so a later logout is not redirected again; only
+  // the username prefill for the target school's login page stays pending.
   async function switchDestination() {
-    const pending = await readPending(KEYS.pendingSwitch);
+    const pending = await takePending(KEYS.pendingSwitch);
     if (!pending) return null;
-    if (pending.accountId === null) {
-      await area.remove(KEYS.pendingSwitch);
-      return SCHOOL_SEARCH_URL;
-    }
+    if (pending.accountId === null) return SCHOOL_SEARCH_URL;
     const account = await find(pending.accountId);
-    if (!account) {
-      await area.remove(KEYS.pendingSwitch);
-      return null;
-    }
+    if (!account) return null;
+    await area.set({
+      [KEYS.pendingPrefill]: {
+        accountId: account.id,
+        instituteCode: account.instituteCode,
+        createdAt: Date.now(),
+      },
+    });
     return schoolUrl(account.instituteCode);
   }
 
-  // Consumed by the login page of the target school.
+  // Consumed only by the login page of the school the switch is going to.
   async function takeSwitchUsername(instituteCode) {
-    const pending = await takePending(KEYS.pendingSwitch);
-    if (!pending?.accountId) return null;
-    const account = await find(pending.accountId);
-    if (!account || account.instituteCode !== instituteCode) return null;
-    return account.username;
+    const prefill = await readPending(KEYS.pendingPrefill);
+    if (!prefill || prefill.instituteCode !== normalizeInstitute(instituteCode)) return null;
+    await area.remove(KEYS.pendingPrefill);
+    return (await find(prefill.accountId))?.username ?? null;
   }
 
-  // Dropdown entries for the header; itemClass is the desktop or mobile item class.
-  async function menuHTML(itemClass, logoutUrl) {
+  // Dropdown entries for the header, one rendering per item class (desktop and
+  // mobile menus), from a single read of the account list.
+  async function menuHTML(itemClasses, logoutUrl) {
     const [accounts, current] = await Promise.all([list(), currentId()]);
     const others = accounts.filter((account) => account.id !== current);
     const t = (key) => LanguageManager.t(`accounts.${key}`);
     const icon = (name) => chrome.runtime.getURL(`icons/${name}.svg`);
     const escapeHTML = helper.escapeHTML;
 
-    const items = others
-      .map(
-        (account) => `
-        <div class="account-item">
-          <a href="${escapeHTML(logoutUrl)}" class="${itemClass} account-switch" data-folio-switch="${escapeHTML(account.id)}">
-            <img src="${icon("profile")}" alt="">
-            <span class="account-text">
-              <span class="account-name">${escapeHTML(account.displayName || account.username)}</span>
-              <span class="account-school">${escapeHTML(account.schoolName || account.instituteCode)}</span>
-            </span>
-          </a>
-          <button type="button" class="account-remove" data-folio-remove="${escapeHTML(account.id)}" title="${escapeHTML(t("remove"))}" aria-label="${escapeHTML(t("remove"))}">
-            <img src="${icon("close")}" alt="">
-          </button>
-        </div>`,
-      )
-      .join("");
+    return itemClasses.map((itemClass) => {
+      const items = others
+        .map(
+          (account) => `
+          <div class="account-item">
+            <button type="button" class="${itemClass} account-switch" data-folio-switch="${escapeHTML(account.id)}">
+              <img src="${icon("profile")}" alt="">
+              <span class="account-text">
+                <span class="account-name">${escapeHTML(account.displayName || account.username)}</span>
+                <span class="account-school">${escapeHTML(account.schoolName || account.instituteCode)}</span>
+              </span>
+            </button>
+            <button type="button" class="account-remove" data-folio-remove="${escapeHTML(account.id)}" title="${escapeHTML(t("remove"))}" aria-label="${escapeHTML(t("remove"))}">
+              <img src="${icon("close")}" alt="">
+            </button>
+          </div>`,
+        )
+        .join("");
 
-    return `
-      <div class="account-section">
-        <div class="account-section-title">${escapeHTML(t("title"))}</div>
-        ${items}
-        <a href="${escapeHTML(logoutUrl)}" class="${itemClass}" data-folio-add-account>
-          <img src="${icon("plus")}" alt="">
-          ${escapeHTML(t("add"))}
-        </a>
-      </div>`;
+      return `
+        <div class="account-section" data-logout-url="${escapeHTML(logoutUrl)}">
+          <div class="account-section-title">${escapeHTML(t("title"))}</div>
+          ${items}
+          <button type="button" class="${itemClass}" data-folio-add-account>
+            <img src="${icon("plus")}" alt="">
+            ${escapeHTML(t("add"))}
+          </button>
+        </div>`;
+    });
   }
 
   document.addEventListener("click", async (event) => {
@@ -191,9 +204,9 @@ const accountManager = (() => {
 
     const target = event.target.closest?.("[data-folio-switch], [data-folio-add-account]");
     if (!target) return;
-    event.preventDefault();
+    const { logoutUrl } = target.closest("[data-logout-url]").dataset;
     await beginSwitch(target.dataset.folioSwitch ?? null);
-    window.location.href = target.href;
+    window.location.href = logoutUrl;
   });
 
   return {

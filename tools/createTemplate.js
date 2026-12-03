@@ -18,10 +18,10 @@ const createTemplate = {
     const schoolNameFull = `${data.schoolInfo.id} - ${data.schoolInfo.name}`;
     const shortenedSchoolName = helper.shortenSchoolName(schoolNameFull);
     const logoutUrl = `${baseUrl}/Home/Logout`;
-    const [desktopAccountMenu, mobileAccountMenu] = await Promise.all([
-      accountManager.menuHTML("dropdown-item", logoutUrl),
-      accountManager.menuHTML("mobile-dropdown-item", logoutUrl),
-    ]);
+    const [desktopAccountMenu, mobileAccountMenu] = await accountManager.menuHTML(
+      ["dropdown-item", "mobile-dropdown-item"],
+      logoutUrl,
+    );
     const navItems = [
       { href: `${baseUrl}/Intezmeny/Faliujsag`, page: "dashboard", path: "/Intezmeny/Faliujsag", icon: "dashboard", label: LanguageManager.t("navigation.dashboard") },
       { href: `${baseUrl}/TanuloErtekeles/Osztalyzatok`, page: "grades", path: "/TanuloErtekeles/Osztalyzatok", icon: "grades", label: LanguageManager.t("navigation.grades") },

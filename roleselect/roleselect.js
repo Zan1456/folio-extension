@@ -206,7 +206,7 @@
         loadingScreen.hide();
         return;
       }
-      const accountMenu = await accountManager.menuHTML("dropdown-item", "/Home/Logout");
+      const [accountMenu] = await accountManager.menuHTML(["dropdown-item"], "/Home/Logout");
       helper.clearPage();
       const template = document.createElement('template');
       template.innerHTML = createHTML(

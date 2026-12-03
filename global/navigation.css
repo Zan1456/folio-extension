@@ -492,6 +492,16 @@
   }
 }
 
+button.dropdown-item,
+button.mobile-dropdown-item {
+  width: 100%;
+  background: none;
+  border: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .account-section {
   border-top: 1px solid var(--hover);
   border-bottom: 1px solid var(--hover);

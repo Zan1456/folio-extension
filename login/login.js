@@ -186,13 +186,21 @@ async function fillSwitchUsername(instituteCode) {
   const username = await accountManager.takeSwitchUsername(instituteCode);
   if (!username) return;
 
+  const passwordInput = document.getElementById("Password");
   document.getElementById("UserName").value = username;
-  document.getElementById("Password").focus();
+  // A password carried over from the original form belongs to the previous account.
+  passwordInput.value = "";
+  passwordInput.focus();
 }
 
-// The form submits natively so password managers (browser or extension) see a
-// real login submission and offer to save or update the password.
-function handleSubmit(event) {
+let loginAttemptRecorded = false;
+
+// The attempt is saved before the page can unload, then the form is submitted
+// again with requestSubmit(): a real submission, which password managers
+// (browser or extension) recognise and offer to save or update.
+async function handleSubmit(event) {
+  if (loginAttemptRecorded) return;
+
   const form = event.target;
   const inputs = form.querySelectorAll(".form-control[required]");
   let isValid = true;
@@ -202,20 +210,20 @@ function handleSubmit(event) {
       isValid = false;
     }
   });
-  if (!isValid) {
-    event.preventDefault();
-    return;
-  }
+  event.preventDefault();
+  if (!isValid) return;
 
   const submitButton = form.querySelector(".btn-login");
   submitButton.disabled = true;
   submitButton.querySelector(".spinner").style.display = "inline-block";
   submitButton.querySelector(".btn-text").style.opacity = "0";
 
-  accountManager.recordLoginAttempt({
+  await accountManager.recordLoginAttempt({
     instituteCode: form.querySelector("#instituteCode").value,
     username: form.querySelector("#UserName").value,
   });
+  loginAttemptRecorded = true;
+  form.requestSubmit();
 }
 
 async function loadLoginSettings() {
