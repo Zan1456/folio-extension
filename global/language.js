@@ -104,7 +104,7 @@
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === "changeLanguage") {
-      setLanguage(message.language);
+      applyLanguage(message.language);
       sendResponse({ success: true });
     }
 
