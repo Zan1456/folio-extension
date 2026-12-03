@@ -1,5 +1,11 @@
 (() => {
   async function transformLogoutPage() {
+    const switchDestination = await accountManager.switchDestination();
+    if (switchDestination) {
+      window.location.replace(switchDestination);
+      return;
+    }
+
     const theme =
       await storageManager.get("themePreference", null) ||
       localStorage.getItem("themePreference") ||

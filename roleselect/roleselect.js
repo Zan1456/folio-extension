@@ -116,7 +116,7 @@
       </div>`;
   }
 
-  const createHTML = (schoolCode, fullSchoolName, userName, settings, options) => {
+  const createHTML = (schoolCode, fullSchoolName, userName, settings, options, accountMenu) => {
     const cards = options.map((option, index) => ({ option, html: optionCardHTML(option, index) }));
     const main = cards.filter(({ option }) => optionKey(option) === "Ellenorzo");
     const side = [
@@ -136,9 +136,21 @@
           </div>` : ''}
         </div>
         <div class="user-profile">
-          <div class="user-info">
-            ${!settings.hideSchoolInfo ? `<span class="user-name">${helper.escapeHTML(userName)}</span>` : ""}
-            <span class="logout-timer" id="logoutTimer">5:00</span>
+          <button class="user-dropdown-btn" type="button">
+            <div class="user-info">
+              <span class="user-name">${helper.escapeHTML(userName)}</span>
+              <span class="logout-timer" id="logoutTimer">45:00</span>
+            </div>
+            <div class="user-avatar-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+          </button>
+          <div class="user-dropdown">
+            ${accountMenu}
+            <a href="/Home/Logout" class="dropdown-item">
+              <img src="${chrome.runtime.getURL("icons/logout.svg")}" alt="">
+              ${LanguageManager.t("navigation.logout")}
+            </a>
           </div>
         </div>
       </header>
@@ -176,6 +188,13 @@
       await rememberPageInfo(pageInfo).catch((error) =>
         console.error("Error saving school and user:", error),
       );
+      if (userName) {
+        await accountManager.confirmLogin({
+          subdomain: schoolSubdomain,
+          displayName: userName,
+          schoolName: fullSchoolName || "",
+        });
+      }
 
       if (settings.autoRedirect) {
         handleRoleChange("Ellenorzo");
@@ -187,6 +206,7 @@
         loadingScreen.hide();
         return;
       }
+      const accountMenu = await accountManager.menuHTML("dropdown-item", "/Home/Logout");
       helper.clearPage();
       const template = document.createElement('template');
       template.innerHTML = createHTML(
@@ -195,8 +215,23 @@
         userName,
         settings,
         options,
+        accountMenu,
       );
       document.body.appendChild(template.content);
+
+      const userButton = document.querySelector(".user-dropdown-btn");
+      const userDropdown = document.querySelector(".user-dropdown");
+      userButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        userDropdown.classList.toggle("show");
+        userButton.classList.toggle("open");
+      });
+      document.addEventListener("click", (event) => {
+        if (!userDropdown.contains(event.target)) {
+          userDropdown.classList.remove("show");
+          userButton.classList.remove("open");
+        }
+      });
 
       const timerInterval = startLogoutTimer();
 

@@ -70,6 +70,7 @@
         "global/theme.js",
         "tools/loadingScreen.js",
         "tools/storageManager.js",
+        "tools/accountManager.js",
         "tools/helper.js",
         "tools/createTemplate.js",
         "global/maintenance.js",

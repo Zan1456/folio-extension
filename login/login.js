@@ -127,6 +127,7 @@ async function transformLoginPage() {
     document.body.appendChild(template.content);
 
     setupEventListeners();
+    await fillSwitchUsername(formData.instituteCode);
   } catch (error) {
     console.error("Error transforming page:", error);
   }
@@ -179,6 +180,16 @@ function validateInput(input, showError = false) {
   return isValid;
 }
 
+// Continues an account switch started from the header menu; the browser's
+// password manager offers the password saved for this username.
+async function fillSwitchUsername(instituteCode) {
+  const username = await accountManager.takeSwitchUsername(instituteCode);
+  if (!username) return;
+
+  document.getElementById("UserName").value = username;
+  document.getElementById("Password").focus();
+}
+
 // The form submits natively so password managers (browser or extension) see a
 // real login submission and offer to save or update the password.
 function handleSubmit(event) {
@@ -200,6 +211,11 @@ function handleSubmit(event) {
   submitButton.disabled = true;
   submitButton.querySelector(".spinner").style.display = "inline-block";
   submitButton.querySelector(".btn-text").style.opacity = "0";
+
+  accountManager.recordLoginAttempt({
+    instituteCode: form.querySelector("#instituteCode").value,
+    username: form.querySelector("#UserName").value,
+  });
 }
 
 async function loadLoginSettings() {

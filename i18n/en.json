@@ -26,8 +26,8 @@
       "roleselect": {
         "auto_redirect": "Auto redirect",
         "auto_redirect_desc": "Automatically redirect to the gradebook",
-        "hide_school_info": "Hide school and name",
-        "hide_school_info_desc": "The school name and user name will not be displayed"
+        "hide_school_info": "Hide school",
+        "hide_school_info_desc": "The school name will not be displayed"
       },
       "bulletin": {
         "hide_grades": "Hide grades",
@@ -123,6 +123,12 @@
     "settings": "Settings",
     "logout": "Logout",
     "nav_toggle": "Open navigation"
+  },
+  "accounts": {
+    "title": "Accounts",
+    "add": "Add another account",
+    "remove": "Remove from list",
+    "remove_confirm": "Remove this account from the list?"
   },
   "dashboard": {
     "welcome": "Welcome",

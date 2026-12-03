@@ -33,6 +33,7 @@
 
 - **Modern Dizájn**: Teljesen újratervezett, modern felhasználói felület
 - **Személyre Szabható Témák**: Világos és sötét mód vagy akár egyedi témáddal
+- **Fiókváltó**: Több KRÉTA-fiók (például testvérek szülői fiókjai) közötti váltás a fejléc menüjéből, akár különböző iskolákban. A bővítmény csak a felhasználónevet tárolja, a jelszót a böngésző jelszókezelője tölti ki.
 - **Továbbfejlesztett Felületek**:
   - Átdolgozott bejelentkezési képernyő
   - Átláthatóbb jegynapló

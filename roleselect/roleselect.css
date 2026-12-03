@@ -338,3 +338,6 @@ to {
     display: grid;
   }
 }
+.user-profile .user-dropdown {
+  text-align: left;
+}

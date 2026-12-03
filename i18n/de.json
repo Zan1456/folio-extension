@@ -27,8 +27,8 @@
       "roleselect": {
         "auto_redirect": "Automatische Weiterleitung",
         "auto_redirect_desc": "Automatische Weiterleitung zum Notenbuch",
-        "hide_school_info": "Schule und Name ausblenden",
-        "hide_school_info_desc": "Der Schulname und Benutzername werden nicht angezeigt"
+        "hide_school_info": "Schule ausblenden",
+        "hide_school_info_desc": "Der Schulname wird nicht angezeigt"
       },
       "bulletin": {
         "hide_grades": "Noten ausblenden",
@@ -123,6 +123,12 @@
     "settings": "Einstellungen",
     "logout": "Abmelden",
     "nav_toggle": "Navigation öffnen"
+  },
+  "accounts": {
+    "title": "Konten",
+    "add": "Weiteres Konto hinzufügen",
+    "remove": "Aus der Liste entfernen",
+    "remove_confirm": "Dieses Konto aus der Liste entfernen?"
   },
   "dashboard": {
     "welcome": "Willkommen",
