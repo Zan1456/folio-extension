@@ -60,13 +60,13 @@
     }
   };
 
-  const ICONS = {
-    Ellenorzo: "naplo",
+  // Links are recognised by their URL; roles and logout by their onclick handler.
+  const LINK_ICONS = {
     DKT: "dkt",
-    logout: "logout",
     Eugyintezes: "messages-inactive",
     DigitalisDokumentum: "project",
   };
+  const ICONS = { ...LINK_ICONS, Ellenorzo: "naplo", logout: "logout" };
 
   // The options differ by role (a parent has no DKT, but has e-Ügyintézés and
   // documents), so the cards mirror the original page's .Box-Item entries.
@@ -77,10 +77,18 @@
       const text = item.querySelector(".Box-Text")?.textContent.trim() || "";
       if (role) return { kind: "role", role, text };
       if (/logout\(/i.test(onclick)) return { kind: "logout", text };
-      const url = item.href || "";
-      const key = Object.keys(ICONS).find((name) => url.includes(name));
-      return { kind: "link", url, key: key === "Ellenorzo" ? undefined : key, text };
-    });
+      if (!item.href) return null;
+      const key = Object.keys(LINK_ICONS).find((name) => item.href.includes(name));
+      return { kind: "link", url: item.href, key, text };
+    }).filter(Boolean);
+  }
+
+  async function rememberPageInfo(values) {
+    for (const [key, value] of Object.entries(values)) {
+      if ((await storageManager.get(key)) !== value) {
+        await storageManager.set(key, value);
+      }
+    }
   }
 
   function optionKey(option) {
@@ -159,14 +167,15 @@
       const schoolSubdomain = window.location.hostname.split(".")[0];
       const userName = document.querySelector(".UserName")?.textContent.trim() || "";
 
+      const pageInfo = {};
       if (schoolCode && fullSchoolName) {
-        await storageManager.set("schoolCode", schoolCode);
-        await storageManager.set("schoolName", fullSchoolName);
-        await storageManager.set("schoolSubdomain", schoolSubdomain);
+        Object.assign(pageInfo, { schoolCode, schoolName: fullSchoolName, schoolSubdomain });
       }
-      if (userName) {
-        await storageManager.set("userName", userName);
-      }
+      if (userName) pageInfo.userName = userName;
+      // A full sync write quota must not keep the user on this page.
+      await rememberPageInfo(pageInfo).catch((error) =>
+        console.error("Error saving school and user:", error),
+      );
 
       if (settings.autoRedirect) {
         handleRoleChange("Ellenorzo");
@@ -174,6 +183,10 @@
       }
 
       const options = readRoleOptions();
+      if (options.length === 0) {
+        loadingScreen.hide();
+        return;
+      }
       helper.clearElement(document.body);
       const template = document.createElement('template');
       template.innerHTML = createHTML(
@@ -214,11 +227,5 @@
     }
   };
 
-  // Only the selector itself; its sub-pages (e.g. BelepesKezelo/Eugyintezes) stay as KRÉTA serves them.
-  const isRoleSelector = /^\/adminisztracio\/belepeskezelo\/?$/i.test(window.location.pathname);
-  if (isRoleSelector) {
-    transformRoleSelectPage();
-  } else {
-    window.addEventListener("load", () => loadingScreen.hide());
-  }
+  transformRoleSelectPage();
 })();
