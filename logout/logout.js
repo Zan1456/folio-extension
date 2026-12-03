@@ -34,7 +34,7 @@
         </footer>
       </div>
     `;
-    helper.clearElement(document.body);
+    helper.clearPage();
     const template = document.createElement('template');
     template.innerHTML = newHTML;
     const tempDiv = template.content;

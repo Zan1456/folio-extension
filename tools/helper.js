@@ -54,6 +54,18 @@ const helper = {
     }
   },
 
+  // Empties a server-rendered KRÉTA page for a Folio view but keeps what other
+  // extensions put in <body>: they use custom elements (Bitwarden's save prompt
+  // is a <bit-notification-bar-root>), which those pages and Folio do not.
+  clearPage() {
+    Array.from(document.body.children)
+      .filter((child) => !child.localName.includes("-"))
+      .forEach((child) => child.remove());
+    Array.from(document.body.childNodes)
+      .filter((node) => node.nodeType !== Node.ELEMENT_NODE)
+      .forEach((node) => node.remove());
+  },
+
   appendChildren(parent, children) {
     if (Array.isArray(children)) {
       children.forEach(child => parent.appendChild(child));

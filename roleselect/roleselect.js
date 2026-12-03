@@ -154,7 +154,7 @@
       if (userName) {
         await storageManager.set("userName", userName);
       }
-      helper.clearElement(document.body);
+      helper.clearPage();
       const template = document.createElement('template');
       template.innerHTML = createHTML(
         schoolCode,

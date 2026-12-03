@@ -1102,7 +1102,7 @@ class DashboardRenderer {
   async render() {
     this.userName = await storageManager.get("userName", "");
     const loadingOverlay = document.querySelector(".loading-screen");
-    helper.clearElement(document.body);
+    helper.clearPage();
     if (loadingOverlay) document.body.appendChild(loadingOverlay);
 
     const container = document.createElement("div");
